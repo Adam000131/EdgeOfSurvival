@@ -40,6 +40,7 @@ result_message = ""
 game_over = False
 ending_type = ""
 investigated_signal = False
+day = 1
 
 # Main game loop
 events = [
@@ -132,11 +133,12 @@ events = [
         "A severe storm begins. Ethan finds a dark cave that might provide shelter.",
         [
             {
-                "text": "Enter the cave",
-                "health": 0, "energy": 5, "hunger": 5, "morale": -5,
+                "text": "Enter the cave with the flashlight",
+                "health": 0, "energy": 5, "hunger": 5, "morale": 5,
                 "signal": False,
                 "items": {"Old Rope": 1},
-                "result": "The cave protects you, but it feels unsafe."
+                "requires": "Flashlight",
+                "result": "The flashlight helps you safely explore the cave and find old rope."
             },
             {
                 "text": "Build shelter outside",
@@ -357,11 +359,12 @@ def save_current_game():
         investigated_signal,
         game_over,
         ending_type,
-        result_message
+        result_message,
+        day
     )
 
 def apply_choice(choice):
-    global result_message, current_event_index, game_over, investigated_signal
+    global result_message, current_event_index, game_over, investigated_signal, day
 
     required_item = choice.get("requires")
 
@@ -391,6 +394,8 @@ def apply_choice(choice):
 
     result_message = choice["result"] + reward_text
 
+    day += 1
+
     if player.health <= 0 or player.energy <= 0 or player.hunger >= 100:
         game_over = True
         determine_ending()
@@ -417,7 +422,7 @@ def apply_choice(choice):
 
 
 def restart_game():
-    global player, current_event_index, result_message, game_over, ending_type, investigated_signal
+    global player, current_event_index, result_message, game_over, ending_type, investigated_signal, day
 
     player = Player()
     current_event_index = 0
@@ -425,10 +430,11 @@ def restart_game():
     game_over = False
     ending_type = ""
     investigated_signal = False
+    day = 1
     delete_save()
 
 def load_saved_game():
-    global current_event_index, investigated_signal, game_over, ending_type, result_message
+    global current_event_index, investigated_signal, game_over, ending_type, result_message, day
 
     data = load_game()
 
@@ -448,7 +454,8 @@ def load_saved_game():
     investigated_signal = data["investigated_signal"]
     game_over = data["game_over"]
     ending_type = data["ending_type"]
-    result_message = data["result_message"]    
+    result_message = data["result_message"]
+    day = data["day"]    
 
 load_saved_game()
 
@@ -494,7 +501,14 @@ while running:
     screen.fill(BACKGROUND)
 
     title_text = title_font.render("EDGE OF SURVIVAL", True, WHITE)
-    screen.blit(title_text, (370, 35))
+    screen.blit(title_text, (370, 18))
+
+    day_text = small_font.render(f"Day: {day}", True, GRAY)
+    screen.blit(day_text, (70, 78))
+
+    location_index = min(current_event_index, len(events) - 1)
+    location_label = small_font.render(f"Location: {events[location_index].title}", True, GRAY)
+    screen.blit(location_label, (1130 - location_label.get_width(), 78))
 
     pygame.draw.rect(screen, DARK_PANEL, (50, 105, 360, 305), border_radius=10)
     pygame.draw.rect(screen, DARK_PANEL, (680, 105, 430, 230), border_radius=10)

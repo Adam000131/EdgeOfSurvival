@@ -21,15 +21,21 @@ def create_database():
             game_over INTEGER,
             ending_type TEXT,
             result_message TEXT,
-            inventory TEXT
+            inventory TEXT,
+            day INTEGER
         )
     """)
+
+    try:
+        cursor.execute("ALTER TABLE save_data ADD COLUMN day INTEGER DEFAULT 1")
+    except:
+        pass
 
     connection.commit()
     connection.close()
 
 
-def save_game(player, current_event_index, investigated_signal, game_over, ending_type, result_message):
+def save_game(player, current_event_index, investigated_signal, game_over, ending_type, result_message, day):
     connection = sqlite3.connect(DATABASE_NAME)
     cursor = connection.cursor()
 
@@ -47,9 +53,10 @@ def save_game(player, current_event_index, investigated_signal, game_over, endin
             game_over,
             ending_type,
             result_message,
-            inventory
+            inventory,
+            day
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         1,
         player.health,
@@ -61,7 +68,8 @@ def save_game(player, current_event_index, investigated_signal, game_over, endin
         int(game_over),
         ending_type,
         result_message,
-        json.dumps(player.inventory)
+        json.dumps(player.inventory),
+        day
     ))
 
     connection.commit()
@@ -90,7 +98,8 @@ def load_game():
         "game_over": bool(row[7]),
         "ending_type": row[8],
         "result_message": row[9],
-        "inventory": json.loads(row[10])
+        "inventory": json.loads(row[10]),
+        "day": row[11] if row[11] is not None else 1
     }
 
 
