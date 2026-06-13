@@ -673,13 +673,34 @@ def determine_ending():
 
     if player.health <= 0 or player.energy <= 0 or player.hunger >= 100:
         ending_type = "DEATH ENDING"
-        result_message = "Ethan collapses before escaping the wilderness. Survival becomes impossible."
+        if player.hunger >= 100:
+            result_message = "Starvation sets in. Ethan's body gives out before rescue ever came. He had the strength to survive the crash, but not the food to survive the wilderness."
+        elif player.energy <= 0:
+            result_message = "Exhaustion finally takes over. Ethan can no longer move. He sits down against a tree and does not get back up. The wilderness claims him quietly."
+        else:
+            result_message = "Ethan's injuries finally overwhelm him. He collapses deep in the wilderness, too far from anyone to help. The crash took everything in the end."
+
     elif investigated_signal:
         ending_type = "TRUTH ENDING"
-        result_message = "Ethan discovers the truth behind the aircraft crash and broadcasts the evidence before rescue arrives."
+        if has_research_notes and helped_survivor:
+            result_message = "Ethan broadcasts everything from the transmitter — the station's hidden files, the research notes he found in the forest, and what the survivor he helped told him. The evidence is overwhelming. The truth behind the crash cannot be buried."
+        elif has_research_notes:
+            result_message = "Armed with both the station's data and the notes he discovered earlier, Ethan pieces together the full story and broadcasts it before rescue arrives. The crash was no accident."
+        elif helped_survivor:
+            result_message = "The survivor's information helped Ethan find exactly what he needed inside the station. He activates the transmitter and gets the truth out before rescue teams close in."
+        else:
+            result_message = "Ethan activates the transmitter and broadcasts the hidden evidence. The truth behind the aircraft crash is finally out, and the world will hear it."
+
     else:
         ending_type = "RESCUE ENDING"
-        result_message = "Ethan reaches the rescue extraction point and successfully escapes the wilderness."
+        if signal_sent_early and helped_survivor:
+            result_message = "Ethan reaches the extraction point to find a rescue team already waiting. The beacon he activated at the crash site brought them here, and the survivor he helped had radioed his direction along the way. He never had to face this alone."
+        elif signal_sent_early:
+            result_message = "Ethan reaches the extraction point and a rescue team is already there. The emergency beacon he activated at the crash site guided them straight to him. His first decision made all the difference."
+        elif helped_survivor:
+            result_message = "Ethan is rescued at the extraction point. He later learns the survivor he helped had managed to radio his location to a passing search team. A small act of kindness brought him home."
+        else:
+            result_message = "Ethan reaches the extraction point and is airlifted to safety. Battered and exhausted, the ordeal is finally over. He survived on his own terms."
 
 def save_current_game():
     save_game(
