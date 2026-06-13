@@ -9,7 +9,7 @@ pygame.init()
 
 # Window settings
 WIDTH = 1200
-HEIGHT = 800
+HEIGHT = 900
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Edge of Survival")
 
@@ -244,6 +244,62 @@ events = [
                 "signal": False,
                 "items": {},
                 "result": "The storm badly weakens you."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Abandoned Supplies Cache",
+        "While seeking shelter after the storm, Ethan stumbles across an abandoned campsite with a locked supply box. He needs to decide what to do with it.",
+        [
+            {
+                "text": "Take everything from the cache",
+                "health": 0, "energy": -10, "hunger": -5, "morale": 5,
+                "signal": False,
+                "items": {"Food Rations": 2, "Bandages": 1},
+                "result": "You load up on everything you can carry. It slows you down but you feel more secure."
+            },
+            {
+                "text": "Take only what you need",
+                "health": 0, "energy": -5, "hunger": -5, "morale": 10,
+                "signal": False,
+                "items": {"Food Rations": 1},
+                "result": "You take just enough to keep going. Leaving the rest feels like the right call."
+            },
+            {
+                "text": "Leave it alone and keep moving",
+                "health": 0, "energy": -5, "hunger": 8, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You leave the cache untouched. Hunger gnaws at you as you walk away."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Strange Research Notes",
+        "Hidden beneath a fallen tree, Ethan finds a waterproof bag containing research notes with coordinates and warnings about the mountain region.",
+        [
+            {
+                "text": "Read the documents carefully",
+                "health": 0, "energy": -5, "hunger": 5, "morale": 15,
+                "signal": False,
+                "items": {"Research Notes": 1},
+                "result": "The notes hint at a hidden facility nearby. Someone was clearly investigating the area before the crash."
+            },
+            {
+                "text": "Destroy the evidence",
+                "health": 0, "energy": -5, "hunger": 5, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "You burn the notes. You're not sure why, but it felt like the safer choice."
+            },
+            {
+                "text": "Ignore them and move on",
+                "health": 0, "energy": -5, "hunger": 5, "morale": 0,
+                "signal": False,
+                "items": {},
+                "result": "You leave the notes behind and keep pushing forward."
             }
         ]
     ),
@@ -635,12 +691,12 @@ def apply_choice(choice):
 
     if events[current_event_index].title == "Mysterious Radio Signal":
         if investigated_signal:
-            current_event_index = 11
+            current_event_index = 13
         else:
-            current_event_index = 12
+            current_event_index = 14
 
     elif events[current_event_index].title in ["Research Station", "Rescue Extraction Point"]:
-        current_event_index = 13
+        current_event_index = 15
 
     else:
         current_event_index += 1
@@ -864,27 +920,29 @@ while running:
 
         draw_text_wrapped(current_event.description, small_font, GRAY, 70, 485, 1000)
 
-        pygame.draw.rect(screen, DARK_PANEL, (50, 555, 1060, 55), border_radius=10)
+        pygame.draw.rect(screen, DARK_PANEL, (50, 555, 1060, 85), border_radius=10)
+
+        result_label = small_font.render("Previous Result:", True, GRAY)
+        screen.blit(result_label, (70, 565))
 
         if result_message:
-            result_text = small_font.render(f"Previous Result: {result_message}", True, GREEN)
+            draw_text_wrapped(result_message, small_font, GREEN, 70, 590, 950, line_spacing=26)
         else:
-            result_text = small_font.render("Previous Result: None yet", True, GRAY)
-
-        screen.blit(result_text, (70, 572))    
+            no_result = small_font.render("None yet", True, GRAY)
+            screen.blit(no_result, (70, 590))
 
         save_text = small_font.render("Autosaved.", True, GRAY)
-        screen.blit(save_text, (1010, 572))
+        screen.blit(save_text, (1010, 565))
 
         choices_title = text_font.render("PLAYER CHOICES", True, WHITE)
-        screen.blit(choices_title, (70, 625))
+        screen.blit(choices_title, (70, 657))
 
         ethan_prompt = small_font.render("What should Ethan do?", True, GRAY)
-        screen.blit(ethan_prompt, (70, 652))
+        screen.blit(ethan_prompt, (70, 684))
 
         choice_buttons.clear()
 
-        y = 682
+        y = 714
         for index, choice in enumerate(current_event.choices):
             choice_rect = pygame.Rect(70, y - 5, 900, 35)
             choice_buttons.append(choice_rect)
