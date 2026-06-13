@@ -33,6 +33,7 @@ text_font = pygame.font.SysFont("Arial", 26)
 small_font = pygame.font.SysFont("Arial", 22)
 
 choice_buttons = []
+inventory_button_rect = None
 player = Player()
 create_database()
 current_event_index = 0
@@ -41,6 +42,7 @@ game_over = False
 ending_type = ""
 investigated_signal = False
 day = 1
+inventory_open = False
 
 # Main game loop
 events = [
@@ -554,7 +556,10 @@ while running:
             running = False
 
         if event.type == pygame.KEYDOWN:
-            if game_over:
+            if inventory_open:
+                if event.key == pygame.K_i or event.key == pygame.K_ESCAPE:
+                    inventory_open = False
+            elif game_over:
                 if event.key == pygame.K_r:
                     restart_game()
                 elif event.key == pygame.K_ESCAPE:
@@ -574,15 +579,25 @@ while running:
                 elif event.key == pygame.K_b:
                     result_message = player.use_bandage()
                     save_current_game()
+                elif event.key == pygame.K_i:
+                    inventory_open = True
 
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_pos = pygame.mouse.get_pos()
 
-            for index, button_rect in enumerate(choice_buttons):
-                if button_rect.collidepoint(mouse_pos):
-                    current_event = events[current_event_index]
-                    apply_choice(current_event.choices[index])
-                    break            
+            if inventory_open:
+                close_rect = pygame.Rect(350, 620, 500, 38)
+                if close_rect.collidepoint(mouse_pos):
+                    inventory_open = False
+            elif not game_over:
+                if inventory_button_rect and inventory_button_rect.collidepoint(mouse_pos):
+                    inventory_open = True
+
+                for index, button_rect in enumerate(choice_buttons):
+                    if button_rect.collidepoint(mouse_pos):
+                        current_event = events[current_event_index]
+                        apply_choice(current_event.choices[index])
+                        break            
 
     screen.fill(BACKGROUND)
 
@@ -627,9 +642,13 @@ while running:
         y += 30
 
     if len(items_list) > max_visible:
-        overflow_text = small_font.render(f"+ {len(items_list) - max_visible} more items", True, GRAY)
-        screen.blit(overflow_text, (733, y))
-        y += 30    
+        inventory_button_rect = pygame.Rect(710, y, 180, 26)
+        pygame.draw.rect(screen, LIGHT_GRAY, inventory_button_rect, border_radius=5)
+        view_text = small_font.render(f"View All ({len(items_list)} items)  I", True, WHITE)
+        screen.blit(view_text, (716, y + 3))
+        y += 30
+    else:
+        inventory_button_rect = None    
 
     if game_over:
         color = RED if ending_type == "DEATH ENDING" else GREEN if ending_type == "RESCUE ENDING" else BLUE
@@ -692,6 +711,28 @@ while running:
             choice_text = small_font.render(f"{index + 1}. {choice['text']}", True, WHITE)
             screen.blit(choice_text, (85, y))
             y += 43   
+
+    if inventory_open:
+        overlay_rect = pygame.Rect(300, 130, 600, 520)
+        pygame.draw.rect(screen, (25, 25, 25), overlay_rect, border_radius=12)
+        pygame.draw.rect(screen, WHITE, overlay_rect, 2, border_radius=12)
+
+        overlay_title = text_font.render("FULL INVENTORY", True, WHITE)
+        screen.blit(overlay_title, (overlay_rect.x + 20, overlay_rect.y + 18))
+
+        pygame.draw.line(screen, LIGHT_GRAY, (overlay_rect.x + 20, overlay_rect.y + 52), (overlay_rect.x + 580, overlay_rect.y + 52), 1)
+
+        oy = overlay_rect.y + 65
+        for item, quantity in player.inventory.items():
+            draw_item_icon(item, overlay_rect.x + 20, oy)
+            item_line = small_font.render(f"{item}  x{quantity}", True, GRAY)
+            screen.blit(item_line, (overlay_rect.x + 48, oy + 2))
+            oy += 34
+
+        close_rect = pygame.Rect(350, 620, 500, 38)
+        pygame.draw.rect(screen, LIGHT_GRAY, close_rect, border_radius=8)
+        close_text = small_font.render("Close Inventory  ( I  or  ESC )", True, WHITE)
+        screen.blit(close_text, (close_rect.x + (close_rect.width - close_text.get_width()) // 2, close_rect.y + 8))
 
     pygame.display.flip()
 
