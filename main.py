@@ -277,6 +277,62 @@ events = [
     ),
 
     GameEvent(
+        "Friendly Survivor",
+        "Further along the trail, Ethan comes across a friendly survivor who appears healthy and well-supplied. They seem willing to cooperate.",
+        [
+            {
+                "text": "Travel together for a while",
+                "health": 0, "energy": -10, "hunger": 8, "morale": 20,
+                "signal": False,
+                "items": {},
+                "result": "Travelling together lifts your spirits and you feel safer moving forward."
+            },
+            {
+                "text": "Trade supplies with them",
+                "health": 0, "energy": -5, "hunger": -10, "morale": 10,
+                "signal": False,
+                "items": {"Bandages": 1},
+                "result": "You trade fairly and both walk away better off."
+            },
+            {
+                "text": "Separate and continue alone",
+                "health": 0, "energy": -5, "hunger": 8, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You decide to keep moving alone. It feels lonelier but safer."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Suspicious Survivor",
+        "Ethan encounters a survivor who seems nervous and evasive. Something feels off about them and their intentions are unclear.",
+        [
+            {
+                "text": "Trust them and share information",
+                "health": 0, "energy": -5, "hunger": 8, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "You share what you know but later regret giving away your position."
+            },
+            {
+                "text": "Avoid them and keep your distance",
+                "health": 0, "energy": -10, "hunger": 8, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You slip away carefully. Better safe than sorry."
+            },
+            {
+                "text": "Confront them directly",
+                "health": -10, "energy": -15, "hunger": 8, "morale": -15,
+                "signal": False,
+                "items": {"Food Rations": 1},
+                "result": "The confrontation turns physical. You win but take damage and take their food."
+            }
+        ]
+    ),
+
+    GameEvent(
         "Mysterious Radio Signal",
         "Several days later, Ethan receives a repeating radio signal from deep within the mountains. It may lead to answers, but it is dangerous.",
         [
@@ -579,12 +635,12 @@ def apply_choice(choice):
 
     if events[current_event_index].title == "Mysterious Radio Signal":
         if investigated_signal:
-            current_event_index = 9
+            current_event_index = 11
         else:
-            current_event_index = 10
+            current_event_index = 12
 
     elif events[current_event_index].title in ["Research Station", "Rescue Extraction Point"]:
-        current_event_index = 11
+        current_event_index = 13
 
     else:
         current_event_index += 1
