@@ -351,6 +351,61 @@ def draw_icon(icon, x, y, color):
         pygame.draw.circle(screen, color, (cx, cy + 4), 2)
         pygame.draw.circle(screen, color, (cx + 3, cy + 3), 2)
 
+def draw_item_icon(item_name, x, y):
+    cx = x + 9
+    cy = y + 9
+
+    if item_name == "Flashlight":
+        pygame.draw.rect(screen, (220, 200, 80), (cx - 3, cy - 8, 6, 12))
+        pygame.draw.polygon(screen, (220, 200, 80), [(cx - 6, cy + 4), (cx + 6, cy + 4), (cx + 4, cy + 10), (cx - 4, cy + 10)])
+
+    elif item_name == "Bandages":
+        pygame.draw.rect(screen, WHITE, (cx - 8, cy - 3, 16, 6))
+        pygame.draw.rect(screen, WHITE, (cx - 3, cy - 8, 6, 16))
+
+    elif item_name == "Food Rations":
+        pygame.draw.circle(screen, (120, 200, 120), (cx, cy), 8)
+        pygame.draw.circle(screen, (80, 150, 80), (cx, cy), 4)
+
+    elif item_name == "Emergency Radio":
+        pygame.draw.rect(screen, (120, 170, 255), (cx - 7, cy - 4, 14, 10))
+        pygame.draw.circle(screen, (120, 170, 255), (cx + 4, cy - 7), 2)
+
+    elif item_name == "Wood":
+        pygame.draw.rect(screen, (160, 100, 50), (cx - 8, cy - 4, 16, 8), border_radius=2)
+
+    elif item_name == "Radio Parts":
+        pygame.draw.rect(screen, GRAY, (cx - 7, cy - 6, 14, 12))
+        pygame.draw.circle(screen, BACKGROUND, (cx - 3, cy), 2)
+        pygame.draw.circle(screen, BACKGROUND, (cx + 3, cy), 2)
+
+    elif item_name == "Clean Water":
+        pygame.draw.polygon(screen, (80, 180, 220), [(cx, cy - 9), (cx + 7, cy + 4), (cx - 7, cy + 4)])
+
+    elif item_name == "Old Rope":
+        pygame.draw.arc(screen, (180, 140, 80), (cx - 7, cy - 7, 14, 14), 0, 3.14, 3)
+        pygame.draw.arc(screen, (180, 140, 80), (cx - 4, cy - 3, 10, 10), 3.14, 6.28, 3)
+
+    elif item_name == "Map Fragment":
+        pygame.draw.rect(screen, (220, 190, 130), (cx - 7, cy - 8, 14, 16))
+        pygame.draw.line(screen, (160, 130, 80), (cx - 4, cy - 3), (cx + 4, cy - 3), 1)
+        pygame.draw.line(screen, (160, 130, 80), (cx - 4, cy + 2), (cx + 4, cy + 2), 1)
+
+    elif item_name == "Research Notes":
+        pygame.draw.rect(screen, WHITE, (cx - 6, cy - 8, 12, 16))
+        pygame.draw.line(screen, BACKGROUND, (cx - 3, cy - 4), (cx + 3, cy - 4), 1)
+        pygame.draw.line(screen, BACKGROUND, (cx - 3, cy), (cx + 3, cy), 1)
+        pygame.draw.line(screen, BACKGROUND, (cx - 3, cy + 4), (cx + 3, cy + 4), 1)
+
+    elif item_name == "Signal Data":
+        pygame.draw.arc(screen, (90, 150, 220), (cx - 8, cy - 8, 16, 16), 0.5, 2.6, 2)
+        pygame.draw.arc(screen, (90, 150, 220), (cx - 5, cy - 5, 10, 10), 0.5, 2.6, 2)
+        pygame.draw.circle(screen, (90, 150, 220), (cx, cy + 3), 2)
+
+    else:
+        pygame.draw.rect(screen, GRAY, (cx - 6, cy - 6, 12, 12))
+
+
 def draw_stat_bar(label, value, max_value, x, y, color, icon):
     draw_icon(icon, x, y, color)
 
@@ -542,7 +597,7 @@ while running:
     screen.blit(location_label, (1130 - location_label.get_width(), 78))
 
     pygame.draw.rect(screen, DARK_PANEL, (50, 105, 360, 305), border_radius=10)
-    pygame.draw.rect(screen, DARK_PANEL, (680, 105, 430, 230), border_radius=10)
+    pygame.draw.rect(screen, DARK_PANEL, (680, 105, 430, 305), border_radius=10)
     stats_title = text_font.render("PLAYER STATUS", True, WHITE)
     screen.blit(stats_title, (70, 120))
 
@@ -555,18 +610,26 @@ while running:
     screen.blit(inventory_title, (710, 120))
 
     y = 165
-    for item, quantity in player.inventory.items():
-        item_text = text_font.render(
-            f"- {item} x{quantity}",
+    max_visible = 7
+    items_list = list(player.inventory.items())
+
+    for item, quantity in items_list[:max_visible]:
+        draw_item_icon(item, 710, y)
+        item_text = small_font.render(
+            f"{item} x{quantity}",
             True,
             GRAY
         )
+        screen.blit(item_text, (733, y + 2))
+        y += 30
 
-        screen.blit(item_text, (710, y))
-        y += 40
+    if len(items_list) > max_visible:
+        overflow_text = small_font.render(f"+ {len(items_list) - max_visible} more items", True, GRAY)
+        screen.blit(overflow_text, (733, y))
+        y += 30
 
     inventory_hint = small_font.render("F = Eat Food | B = Use Bandage", True, WHITE)
-    screen.blit(inventory_hint, (710, 310))    
+    screen.blit(inventory_hint, (710, 375))    
 
     if game_over:
         color = RED if ending_type == "DEATH ENDING" else GREEN if ending_type == "RESCUE ENDING" else BLUE
