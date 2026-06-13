@@ -87,6 +87,7 @@ events = [
                 "health": 0, "energy": -5, "hunger": 5, "morale": 5,
                 "signal": False,
                 "items": {"Bandages": 1},
+                "new_day": True,
                 "result": "You grab the medical kit before heading out."
             },
             {
@@ -94,6 +95,7 @@ events = [
                 "health": 0, "energy": -20, "hunger": 5, "morale": 10,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "flag": "signal_sent_early",
                 "result": "The beacon activates briefly. Someone may have picked up the signal."
             },
@@ -102,6 +104,7 @@ events = [
                 "health": 0, "energy": -5, "hunger": 10, "morale": -5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You leave quickly, conserving energy but without extra supplies."
             }
         ]
@@ -206,6 +209,7 @@ events = [
                 "health": -10, "energy": -20, "hunger": 10, "morale": -5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You push on but the darkness makes every step risky."
             },
             {
@@ -213,6 +217,7 @@ events = [
                 "health": 5, "energy": 20, "hunger": 10, "morale": 10,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "requires": "Wood",
                 "consume": {"Wood": 1},
                 "result": "The fire keeps you warm and you wake up feeling restored."
@@ -222,6 +227,7 @@ events = [
                 "health": -5, "energy": 10, "hunger": 10, "morale": -10,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You rest but the cold night takes a toll on your body and spirit."
             }
         ]
@@ -237,6 +243,7 @@ events = [
                 "signal": False,
                 "items": {},
                 "next": 8,
+                "new_day": True,
                 "result": "The crossing is dangerous and you are injured. You stumble past the storm shelter and keep moving in pain."
             },
             {
@@ -244,6 +251,7 @@ events = [
                 "health": 0, "energy": -15, "hunger": 15, "morale": 0,
                 "signal": False,
                 "items": {"Clean Water": 1},
+                "new_day": True,
                 "result": "You find a safer route, but it takes time."
             },
             {
@@ -251,6 +259,7 @@ events = [
                 "health": 5, "energy": 10, "hunger": 10, "morale": 5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You prepare yourself before moving forward."
             }
         ]
@@ -265,6 +274,7 @@ events = [
                 "health": 0, "energy": 5, "hunger": 5, "morale": 5,
                 "signal": False,
                 "items": {"Old Rope": 1},
+                "new_day": True,
                 "requires": "Flashlight",
                 "result": "The flashlight helps you safely explore the cave and find old rope."
             },
@@ -273,6 +283,7 @@ events = [
                 "health": 5, "energy": -10, "hunger": 8, "morale": 10,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "requires": "Wood",
                 "consume": {"Wood": 1},
                 "result": "You use collected wood to build a stronger shelter."
@@ -439,6 +450,7 @@ events = [
                 "health": 0, "energy": -20, "hunger": 10, "morale": 10,
                 "signal": True,
                 "items": {"Research Notes": 1},
+                "new_day": True,
                 "result": "You decide to investigate the signal and search for the truth."
             },
             {
@@ -446,6 +458,7 @@ events = [
                 "health": 0, "energy": -10, "hunger": 5, "morale": 5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You ignore the signal and continue toward the rescue route."
             },
             {
@@ -453,6 +466,7 @@ events = [
                 "health": 10, "energy": 15, "hunger": 15, "morale": 0,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You rest, but lose valuable time."
             }
         ]
@@ -467,6 +481,7 @@ events = [
                 "health": 0, "energy": -15, "hunger": 8, "morale": 10,
                 "signal": False,
                 "items": {"Research Notes": 1},
+                "new_day": True,
                 "result": "You discover documents explaining the cause of the crash."
             },
             {
@@ -474,6 +489,7 @@ events = [
                 "health": 0, "energy": -20, "hunger": 5, "morale": 15,
                 "signal": False,
                 "items": {"Signal Data": 1},
+                "new_day": True,
                 "requires": "Radio Parts",
                 "consume": {"Radio Parts": 1},
                 "result": "You repair the transmitter using radio parts and send out the hidden evidence."
@@ -483,6 +499,7 @@ events = [
                 "health": 0, "energy": -10, "hunger": 5, "morale": 0,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You escape the station but leave some answers behind."
             }
         ]
@@ -497,6 +514,7 @@ events = [
                 "health": 0, "energy": -10, "hunger": 5, "morale": 15,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "requires": "Emergency Radio",
                 "result": "You use the emergency radio to send a clear rescue signal from the ridge."
             },
@@ -505,6 +523,7 @@ events = [
                 "health": -10, "energy": -20, "hunger": 8, "morale": 10,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You gain visibility, but the climb is dangerous."
             },
             {
@@ -512,6 +531,7 @@ events = [
                 "health": 5, "energy": 10, "hunger": 15, "morale": -5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You conserve energy, but hunger increases while waiting."
             }
         ]
@@ -526,6 +546,7 @@ events = [
                 "health": 0, "energy": -15, "hunger": 10, "morale": 5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You carefully make your way toward the final destination."
             },
             {
@@ -533,6 +554,7 @@ events = [
                 "health": -20, "energy": -25, "hunger": 10, "morale": -5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "You move quickly, but your body suffers."
             },
             {
@@ -540,6 +562,7 @@ events = [
                 "health": 10, "energy": 10, "hunger": -15, "morale": 5,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "requires": "Food Rations",
                 "consume": {"Food Rations": 1},
                 "result": "You use your supplies and prepare for the final stretch."
@@ -756,7 +779,8 @@ def apply_choice(choice):
 
     result_message = choice["result"] + reward_text
 
-    day += 1
+    if choice.get("new_day"):
+        day += 1
 
     if player.morale < 20:
         low_morale_run = True
