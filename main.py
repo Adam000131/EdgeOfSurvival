@@ -293,6 +293,7 @@ events = [
                 "health": -20, "energy": -25, "hunger": 15, "morale": -10,
                 "signal": False,
                 "items": {},
+                "new_day": True,
                 "result": "The storm badly weakens you."
             }
         ]
