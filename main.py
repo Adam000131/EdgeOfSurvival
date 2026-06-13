@@ -322,9 +322,40 @@ def draw_text_wrapped(text, font, color, x, y, max_width, line_spacing=32):
     if line:
         screen.blit(font.render(line, True, color), (x, y))
 
-def draw_stat_bar(label, value, max_value, x, y, color):
+def draw_icon(icon, x, y, color):
+    cx = x + 10
+    cy = y + 10
+
+    if icon == "health":
+        pygame.draw.polygon(screen, color, [(cx, cy - 9), (cx + 9, cy), (cx, cy + 9), (cx - 9, cy)])
+
+    elif icon == "energy":
+        pygame.draw.polygon(screen, color, [
+            (cx + 2, cy - 10),
+            (cx - 5, cy + 1),
+            (cx + 1, cy + 1),
+            (cx - 2, cy + 10),
+            (cx + 5, cy - 1),
+            (cx - 1, cy - 1)
+        ])
+
+    elif icon == "hunger":
+        pygame.draw.circle(screen, color, (cx, cy), 9)
+        pygame.draw.circle(screen, DARK_PANEL, (cx, cy), 5)
+
+    elif icon == "morale":
+        pygame.draw.circle(screen, color, (cx, cy), 9, 2)
+        pygame.draw.circle(screen, color, (cx - 3, cy - 2), 2)
+        pygame.draw.circle(screen, color, (cx + 3, cy - 2), 2)
+        pygame.draw.circle(screen, color, (cx - 3, cy + 3), 2)
+        pygame.draw.circle(screen, color, (cx, cy + 4), 2)
+        pygame.draw.circle(screen, color, (cx + 3, cy + 3), 2)
+
+def draw_stat_bar(label, value, max_value, x, y, color, icon):
+    draw_icon(icon, x, y, color)
+
     label_text = small_font.render(f"{label}: {value}/{max_value}", True, WHITE)
-    screen.blit(label_text, (x, y))
+    screen.blit(label_text, (x + 28, y))
 
     bar_x = x
     bar_y = y + 28
@@ -515,10 +546,10 @@ while running:
     stats_title = text_font.render("PLAYER STATUS", True, WHITE)
     screen.blit(stats_title, (70, 120))
 
-    draw_stat_bar("Health", player.health, 100, 70, 165, HEALTH_COLOR)
-    draw_stat_bar("Energy", player.energy, 100, 70, 225, ENERGY_COLOR)
-    draw_stat_bar("Hunger", player.hunger, 100, 70, 285, HUNGER_COLOR)
-    draw_stat_bar("Morale", player.morale, 100, 70, 345, MORALE_COLOR)
+    draw_stat_bar("Health", player.health, 100, 70, 165, HEALTH_COLOR, "health")
+    draw_stat_bar("Energy", player.energy, 100, 70, 225, ENERGY_COLOR, "energy")
+    draw_stat_bar("Hunger", player.hunger, 100, 70, 285, HUNGER_COLOR, "hunger")
+    draw_stat_bar("Morale", player.morale, 100, 70, 345, MORALE_COLOR, "morale")
 
     inventory_title = text_font.render("INVENTORY", True, WHITE)
     screen.blit(inventory_title, (710, 120))
