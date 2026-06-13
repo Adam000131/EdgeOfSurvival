@@ -6,6 +6,39 @@ from database import create_database, save_game, load_game, delete_save
 
 # Initialize pygame
 pygame.init()
+pygame.mixer.init()
+
+# Load audio (graceful fallback if files are missing)
+try:
+    pygame.mixer.music.load("audio/bg_music.mp3")
+    pygame.mixer.music.set_volume(0.4)
+    pygame.mixer.music.play(-1)
+except:
+    pass
+
+try:
+    click_sound = pygame.mixer.Sound("audio/click.mp3")
+    click_sound.set_volume(0.6)
+except:
+    click_sound = None
+
+try:
+    error_sound = pygame.mixer.Sound("audio/error.mp3")
+    error_sound.set_volume(0.7)
+except:
+    error_sound = None
+
+try:
+    death_sound = pygame.mixer.Sound("audio/death_music.mp3")
+    death_sound.set_volume(0.5)
+except:
+    death_sound = None
+
+try:
+    victory_sound = pygame.mixer.Sound("audio/victory_music.mp3")
+    victory_sound.set_volume(0.5)
+except:
+    victory_sound = None
 
 # Window settings
 WIDTH = 1200
@@ -748,6 +781,8 @@ def apply_choice(choice):
 
     if required_item and not player.has_item(required_item):
         result_message = f"You need {required_item} to choose this option."
+        if error_sound:
+            error_sound.play()
         save_current_game()
         return
 
@@ -792,6 +827,13 @@ def apply_choice(choice):
     if player.health <= 0 or player.energy <= 0 or player.hunger >= 100:
         game_over = True
         determine_ending()
+        pygame.mixer.music.stop()
+        if ending_type == "DEATH ENDING":
+            if death_sound:
+                death_sound.play()
+        else:
+            if victory_sound:
+                victory_sound.play()
         save_current_game()
         return
 
@@ -811,6 +853,13 @@ def apply_choice(choice):
     if current_event_index >= len(events):
         game_over = True
         determine_ending()
+        pygame.mixer.music.stop()
+        if ending_type == "DEATH ENDING":
+            if death_sound:
+                death_sound.play()
+        else:
+            if victory_sound:
+                victory_sound.play()
 
     save_current_game()   
 
@@ -830,6 +879,13 @@ def restart_game():
     signal_sent_early = False
     low_morale_run = False
     delete_save()
+    pygame.mixer.stop()
+    try:
+        pygame.mixer.music.load("audio/bg_music.mp3")
+        pygame.mixer.music.set_volume(0.4)
+        pygame.mixer.music.play(-1)
+    except:
+        pass
 
 def load_saved_game():
     global current_event_index, investigated_signal, game_over, ending_type, result_message, day, helped_survivor, has_research_notes, signal_sent_early, low_morale_run
@@ -872,28 +928,37 @@ while running:
         if event.type == pygame.KEYDOWN:
             if inventory_open:
                 if event.key == pygame.K_i or event.key == pygame.K_ESCAPE:
+                    if click_sound: click_sound.play()
                     inventory_open = False
             elif game_over:
                 if event.key == pygame.K_r:
+                    if click_sound: click_sound.play()
                     restart_game()
                 elif event.key == pygame.K_ESCAPE:
+                    if click_sound: click_sound.play()
                     running = False
             else:
                 current_event = events[current_event_index]
 
                 if event.key == pygame.K_1:
+                    if click_sound: click_sound.play()
                     apply_choice(current_event.choices[0])
                 elif event.key == pygame.K_2:
+                    if click_sound: click_sound.play()
                     apply_choice(current_event.choices[1])
                 elif event.key == pygame.K_3:
+                    if click_sound: click_sound.play()
                     apply_choice(current_event.choices[2])
                 elif event.key == pygame.K_f:
+                    if click_sound: click_sound.play()
                     result_message = player.use_food()
                     save_current_game()
                 elif event.key == pygame.K_b:
+                    if click_sound: click_sound.play()
                     result_message = player.use_bandage()
                     save_current_game()
                 elif event.key == pygame.K_i:
+                    if click_sound: click_sound.play()
                     inventory_open = True
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -902,13 +967,16 @@ while running:
             if inventory_open:
                 close_rect = pygame.Rect(350, 620, 500, 38)
                 if close_rect.collidepoint(mouse_pos):
+                    if click_sound: click_sound.play()
                     inventory_open = False
             elif not game_over:
                 if inventory_button_rect and inventory_button_rect.collidepoint(mouse_pos):
+                    if click_sound: click_sound.play()
                     inventory_open = True
 
                 for index, button_rect in enumerate(choice_buttons):
                     if button_rect.collidepoint(mouse_pos):
+                        if click_sound: click_sound.play()
                         current_event = events[current_event_index]
                         apply_choice(current_event.choices[index])
                         break
@@ -916,8 +984,10 @@ while running:
                 restart_btn = pygame.Rect(350, 596, 240, 44)
                 exit_btn = pygame.Rect(610, 596, 240, 44)
                 if restart_btn.collidepoint(mouse_pos):
+                    if click_sound: click_sound.play()
                     restart_game()
                 elif exit_btn.collidepoint(mouse_pos):
+                    if click_sound: click_sound.play()
                     running = False            
 
     screen.fill(BACKGROUND)
