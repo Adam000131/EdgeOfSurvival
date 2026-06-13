@@ -48,7 +48,7 @@ inventory_open = False
 events = [
     GameEvent(
         "Crash Site",
-        "Ethan wakes up beside the wreckage of the aircraft. Supplies are scattered around the crash site, but the weather is getting worse.",
+        "Ethan wakes up beside the wreckage of the aircraft. Supplies are scattered around the crash site, but the weather is getting worse. What should he grab first?",
         [
             {
                 "text": "Search the crash site for supplies",
@@ -58,18 +58,46 @@ events = [
                 "result": "You find extra supplies, but searching takes energy."
             },
             {
+                "text": "Take the emergency radio from the wreckage",
+                "health": 0, "energy": -5, "hunger": 5, "morale": 5,
+                "signal": False,
+                "items": {"Radio Parts": 1},
+                "result": "You grab the radio. It may be useful later."
+            },
+            {
+                "text": "Grab extra food from the scattered luggage",
+                "health": 0, "energy": -5, "hunger": -5, "morale": 5,
+                "signal": False,
+                "items": {"Food Rations": 2},
+                "result": "You stock up on food before moving on."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Crash Site - Final Decision",
+        "The weather is closing in fast. Ethan has one more decision to make before leaving the crash site.",
+        [
+            {
+                "text": "Take the medical supplies from the wreckage",
+                "health": 0, "energy": -5, "hunger": 5, "morale": 5,
+                "signal": False,
+                "items": {"Bandages": 1},
+                "result": "You grab the medical kit before heading out."
+            },
+            {
+                "text": "Attempt to start the emergency beacon",
+                "health": 0, "energy": -20, "hunger": 5, "morale": 10,
+                "signal": False,
+                "items": {},
+                "result": "The beacon activates briefly. Someone may have picked up the signal."
+            },
+            {
                 "text": "Leave immediately to search for shelter",
                 "health": 0, "energy": -5, "hunger": 10, "morale": -5,
                 "signal": False,
                 "items": {},
-                "result": "You leave quickly, but without extra supplies."
-            },
-            {
-                "text": "Attempt to start the emergency beacon",
-                "health": 0, "energy": -15, "hunger": 5, "morale": 10,
-                "signal": False,
-                "items": {"Radio Parts": 1},
-                "result": "The beacon sparks, but you manage to send a weak signal."
+                "result": "You leave quickly, conserving energy but without extra supplies."
             }
         ]
     ),
@@ -492,12 +520,12 @@ def apply_choice(choice):
 
     if events[current_event_index].title == "Mysterious Radio Signal":
         if investigated_signal:
-            current_event_index = 6  
+            current_event_index = 7
         else:
-            current_event_index = 7  
+            current_event_index = 8
 
     elif events[current_event_index].title in ["Research Station", "Rescue Extraction Point"]:
-        current_event_index = 8
+        current_event_index = 9
 
     else:
         current_event_index += 1
