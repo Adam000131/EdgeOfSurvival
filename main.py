@@ -599,8 +599,8 @@ while running:
                         apply_choice(current_event.choices[index])
                         break
             elif game_over:
-                restart_btn = pygame.Rect(300, 610, 240, 44)
-                exit_btn = pygame.Rect(560, 610, 240, 44)
+                restart_btn = pygame.Rect(350, 596, 240, 44)
+                exit_btn = pygame.Rect(610, 596, 240, 44)
                 if restart_btn.collidepoint(mouse_pos):
                     restart_game()
                 elif exit_btn.collidepoint(mouse_pos):
@@ -693,7 +693,7 @@ while running:
 
         mouse_pos = pygame.mouse.get_pos()
 
-        restart_btn = pygame.Rect(300, 610, 240, 44)
+        restart_btn = pygame.Rect(350, 596, 240, 44)
         restart_color = (110, 110, 110) if restart_btn.collidepoint(mouse_pos) else LIGHT_GRAY
         pygame.draw.rect(screen, restart_color, restart_btn, border_radius=8)
         restart_num = text_font.render("1", True, WHITE)
@@ -702,7 +702,7 @@ while running:
         pygame.draw.line(screen, WHITE, (restart_btn.x + 36, restart_btn.y + 8), (restart_btn.x + 36, restart_btn.y + 36), 1)
         screen.blit(restart_text, (restart_btn.x + 46, restart_btn.y + (restart_btn.height - restart_text.get_height()) // 2))
 
-        exit_btn = pygame.Rect(560, 610, 240, 44)
+        exit_btn = pygame.Rect(610, 596, 240, 44)
         exit_color = (110, 110, 110) if exit_btn.collidepoint(mouse_pos) else LIGHT_GRAY
         pygame.draw.rect(screen, exit_color, exit_btn, border_radius=8)
         exit_num = text_font.render("2", True, WHITE)
