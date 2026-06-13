@@ -694,9 +694,12 @@ while running:
         choices_title = text_font.render("PLAYER CHOICES", True, WHITE)
         screen.blit(choices_title, (70, 625))
 
+        ethan_prompt = small_font.render("What should Ethan do?", True, GRAY)
+        screen.blit(ethan_prompt, (70, 652))
+
         choice_buttons.clear()
 
-        y = 665
+        y = 682
         for index, choice in enumerate(current_event.choices):
             choice_rect = pygame.Rect(70, y - 5, 900, 35)
             choice_buttons.append(choice_rect)
