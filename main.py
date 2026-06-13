@@ -643,7 +643,9 @@ while running:
 
     if len(items_list) > max_visible:
         inventory_button_rect = pygame.Rect(710, y, 180, 26)
-        pygame.draw.rect(screen, LIGHT_GRAY, inventory_button_rect, border_radius=5)
+        mouse_pos = pygame.mouse.get_pos()
+        inv_btn_color = (110, 110, 110) if inventory_button_rect.collidepoint(mouse_pos) else LIGHT_GRAY
+        pygame.draw.rect(screen, inv_btn_color, inventory_button_rect, border_radius=5)
         view_text = small_font.render(f"View All ({len(items_list)} items)  I", True, WHITE)
         screen.blit(view_text, (716, y + 3))
         y += 30
@@ -730,7 +732,9 @@ while running:
             oy += 34
 
         close_rect = pygame.Rect(350, 620, 500, 38)
-        pygame.draw.rect(screen, LIGHT_GRAY, close_rect, border_radius=8)
+        mouse_pos = pygame.mouse.get_pos()
+        close_btn_color = (110, 110, 110) if close_rect.collidepoint(mouse_pos) else LIGHT_GRAY
+        pygame.draw.rect(screen, close_btn_color, close_rect, border_radius=8)
         close_text = small_font.render("Close Inventory  ( I  or  ESC )", True, WHITE)
         screen.blit(close_text, (close_rect.x + (close_rect.width - close_text.get_width()) // 2, close_rect.y + 8))
 
