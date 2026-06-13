@@ -104,28 +104,87 @@ events = [
 
     GameEvent(
         "Forest Exploration",
-        "Ethan enters the forest and searches for a safe path forward. The trees are dense, and distant animal sounds can be heard.",
+        "Ethan enters the dense forest. The trees block most of the light and the path ahead splits in three directions. He needs to decide which way to go.",
         [
             {
-                "text": "Follow the marked trail",
+                "text": "Take the mountain trail",
+                "health": 0, "energy": -15, "hunger": 8, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "The mountain trail is tough but gives you a better view of the area."
+            },
+            {
+                "text": "Follow the river path",
                 "health": 0, "energy": -10, "hunger": 8, "morale": 5,
                 "signal": False,
-                "items": {},
-                "result": "The trail is safer, but it takes longer."
+                "items": {"Clean Water": 1},
+                "result": "You follow the river and collect clean water along the way."
             },
             {
-                "text": "Cut through the forest",
-                "health": -10, "energy": -15, "hunger": 5, "morale": -5,
+                "text": "Stay deeper in the forest",
+                "health": -5, "energy": -10, "hunger": 5, "morale": -5,
                 "signal": False,
                 "items": {"Wood": 1},
-                "result": "You move faster but get scratched by branches."
-            },
+                "result": "You gather wood but the dense forest disorients you."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Wild Animal Encounter",
+        "While moving through the forest, Ethan suddenly comes face to face with a large animal blocking the path. He has to react fast.",
+        [
             {
-                "text": "Stop and rest briefly",
-                "health": 5, "energy": 15, "hunger": 10, "morale": 5,
+                "text": "Fight the animal off",
+                "health": -20, "energy": -20, "hunger": 8, "morale": -10,
                 "signal": False,
                 "items": {},
-                "result": "You recover energy, but hunger increases."
+                "result": "You drive the animal away but take some injuries in the struggle."
+            },
+            {
+                "text": "Hide and wait for it to pass",
+                "health": 0, "energy": -5, "hunger": 8, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You stay still and the animal moves on. Smart thinking."
+            },
+            {
+                "text": "Use the flashlight to scare it off",
+                "health": 0, "energy": -5, "hunger": 5, "morale": 10,
+                "signal": False,
+                "items": {},
+                "requires": "Flashlight",
+                "result": "The bright light startles the animal and it runs away."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Nightfall Approaches",
+        "The sun is setting and darkness is closing in fast. Ethan needs to decide how to handle the night in the middle of the forest.",
+        [
+            {
+                "text": "Keep moving through the dark",
+                "health": -10, "energy": -20, "hunger": 10, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You push on but the darkness makes every step risky."
+            },
+            {
+                "text": "Build a fire and rest for the night",
+                "health": 5, "energy": 20, "hunger": 10, "morale": 10,
+                "signal": False,
+                "items": {},
+                "requires": "Wood",
+                "consume": {"Wood": 1},
+                "result": "The fire keeps you warm and you wake up feeling restored."
+            },
+            {
+                "text": "Sleep without shelter and hope for the best",
+                "health": -5, "energy": 10, "hunger": 10, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "You rest but the cold night takes a toll on your body and spirit."
             }
         ]
     ),
@@ -520,12 +579,12 @@ def apply_choice(choice):
 
     if events[current_event_index].title == "Mysterious Radio Signal":
         if investigated_signal:
-            current_event_index = 7
+            current_event_index = 9
         else:
-            current_event_index = 8
+            current_event_index = 10
 
     elif events[current_event_index].title in ["Research Station", "Rescue Extraction Point"]:
-        current_event_index = 9
+        current_event_index = 11
 
     else:
         current_event_index += 1
