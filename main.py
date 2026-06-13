@@ -43,6 +43,10 @@ ending_type = ""
 investigated_signal = False
 day = 1
 inventory_open = False
+helped_survivor = False
+has_research_notes = False
+signal_sent_early = False
+low_morale_run = False
 
 # Main game loop
 events = [
@@ -90,6 +94,7 @@ events = [
                 "health": 0, "energy": -20, "hunger": 5, "morale": 10,
                 "signal": False,
                 "items": {},
+                "flag": "signal_sent_early",
                 "result": "The beacon activates briefly. Someone may have picked up the signal."
             },
             {
@@ -139,6 +144,7 @@ events = [
                 "health": -20, "energy": -20, "hunger": 8, "morale": -10,
                 "signal": False,
                 "items": {},
+                "next": 4,
                 "result": "You drive the animal away but take some injuries in the struggle."
             },
             {
@@ -146,6 +152,7 @@ events = [
                 "health": 0, "energy": -5, "hunger": 8, "morale": 5,
                 "signal": False,
                 "items": {},
+                "next": 5,
                 "result": "You stay still and the animal moves on. Smart thinking."
             },
             {
@@ -153,8 +160,39 @@ events = [
                 "health": 0, "energy": -5, "hunger": 5, "morale": 10,
                 "signal": False,
                 "items": {},
+                "next": 5,
                 "requires": "Flashlight",
                 "result": "The bright light startles the animal and it runs away."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Injury Recovery",
+        "Ethan's injuries from the animal attack are worse than expected. He needs to treat his wounds before he can keep moving.",
+        [
+            {
+                "text": "Rest and treat your wounds properly",
+                "health": 15, "energy": -10, "hunger": 15, "morale": 5,
+                "signal": False,
+                "items": {},
+                "requires": "Bandages",
+                "consume": {"Bandages": 1},
+                "result": "You patch yourself up. The rest helps but hunger sets in."
+            },
+            {
+                "text": "Push through the pain and keep moving",
+                "health": -10, "energy": -15, "hunger": 10, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "You ignore the pain and push on. It takes a serious toll."
+            },
+            {
+                "text": "Rest without treating the wounds",
+                "health": 5, "energy": 10, "hunger": 10, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You rest but the untreated wounds slow your recovery."
             }
         ]
     ),
@@ -198,7 +236,8 @@ events = [
                 "health": -25, "energy": -20, "hunger": 5, "morale": -10,
                 "signal": False,
                 "items": {},
-                "result": "The crossing is dangerous and you are injured."
+                "next": 8,
+                "result": "The crossing is dangerous and you are injured. You stumble past the storm shelter and keep moving in pain."
             },
             {
                 "text": "Search for another route",
@@ -285,6 +324,7 @@ events = [
                 "health": 0, "energy": -5, "hunger": 5, "morale": 15,
                 "signal": False,
                 "items": {"Research Notes": 1},
+                "flag": "has_research_notes",
                 "result": "The notes hint at a hidden facility nearby. Someone was clearly investigating the area before the crash."
             },
             {
@@ -313,6 +353,7 @@ events = [
                 "health": 0, "energy": -15, "hunger": 5, "morale": 15,
                 "signal": False,
                 "items": {"Map Fragment": 1},
+                "flag": "helped_survivor",
                 "result": "The survivor thanks you and mentions a strange radio signal."
             },
             {
@@ -328,6 +369,35 @@ events = [
                 "signal": False,
                 "items": {"Food Rations": 1, "Bandages": 1},
                 "result": "You gain supplies, but the decision damages morale."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Suspicious Survivor",
+        "Ethan encounters a survivor who seems nervous and evasive. Something feels off about them and their intentions are unclear.",
+        [
+            {
+                "text": "Trust them and share information",
+                "health": 0, "energy": -5, "hunger": 8, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "You share what you know but later regret giving away your position."
+            },
+            {
+                "text": "Avoid them and keep your distance",
+                "health": 0, "energy": -10, "hunger": 8, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You slip away carefully. Better safe than sorry."
+            },
+            {
+                "text": "Confront them directly",
+                "health": -10, "energy": -15, "hunger": 8, "morale": -15,
+                "signal": False,
+                "items": {"Food Rations": 1},
+                "next": 13,
+                "result": "The confrontation turns physical. You win but take damage. The experience shakes you too much to interact with anyone else."
             }
         ]
     ),
@@ -356,34 +426,6 @@ events = [
                 "signal": False,
                 "items": {},
                 "result": "You decide to keep moving alone. It feels lonelier but safer."
-            }
-        ]
-    ),
-
-    GameEvent(
-        "Suspicious Survivor",
-        "Ethan encounters a survivor who seems nervous and evasive. Something feels off about them and their intentions are unclear.",
-        [
-            {
-                "text": "Trust them and share information",
-                "health": 0, "energy": -5, "hunger": 8, "morale": -10,
-                "signal": False,
-                "items": {},
-                "result": "You share what you know but later regret giving away your position."
-            },
-            {
-                "text": "Avoid them and keep your distance",
-                "health": 0, "energy": -10, "hunger": 8, "morale": 5,
-                "signal": False,
-                "items": {},
-                "result": "You slip away carefully. Better safe than sorry."
-            },
-            {
-                "text": "Confront them directly",
-                "health": -10, "energy": -15, "hunger": 8, "morale": -15,
-                "signal": False,
-                "items": {"Food Rations": 1},
-                "result": "The confrontation turns physical. You win but take damage and take their food."
             }
         ]
     ),
@@ -647,11 +689,15 @@ def save_current_game():
         game_over,
         ending_type,
         result_message,
-        day
+        day,
+        helped_survivor,
+        has_research_notes,
+        signal_sent_early,
+        low_morale_run
     )
 
 def apply_choice(choice):
-    global result_message, current_event_index, game_over, investigated_signal, day
+    global result_message, current_event_index, game_over, investigated_signal, day, helped_survivor, has_research_notes, signal_sent_early, low_morale_run
 
     required_item = choice.get("requires")
 
@@ -671,7 +717,15 @@ def apply_choice(choice):
     )
 
     if choice["signal"]:
-        investigated_signal = True    
+        investigated_signal = True
+
+    flag = choice.get("flag")
+    if flag == "helped_survivor":
+        helped_survivor = True
+    elif flag == "has_research_notes":
+        has_research_notes = True
+    elif flag == "signal_sent_early":
+        signal_sent_early = True
 
     reward_text = ""
 
@@ -683,21 +737,28 @@ def apply_choice(choice):
 
     day += 1
 
+    if player.morale < 20:
+        low_morale_run = True
+
+    if events[current_event_index].title == "Rescue Extraction Point" and signal_sent_early:
+        player.update_stats(morale=10)
+
     if player.health <= 0 or player.energy <= 0 or player.hunger >= 100:
         game_over = True
         determine_ending()
         save_current_game()
         return
 
-    if events[current_event_index].title == "Mysterious Radio Signal":
+    next_index = choice.get("next")
+    if next_index is not None:
+        current_event_index = next_index
+    elif events[current_event_index].title == "Mysterious Radio Signal":
         if investigated_signal:
-            current_event_index = 13
-        else:
             current_event_index = 14
-
+        else:
+            current_event_index = 15
     elif events[current_event_index].title in ["Research Station", "Rescue Extraction Point"]:
-        current_event_index = 15
-
+        current_event_index = 16
     else:
         current_event_index += 1
 
@@ -709,7 +770,7 @@ def apply_choice(choice):
 
 
 def restart_game():
-    global player, current_event_index, result_message, game_over, ending_type, investigated_signal, day
+    global player, current_event_index, result_message, game_over, ending_type, investigated_signal, day, helped_survivor, has_research_notes, signal_sent_early, low_morale_run
 
     player = Player()
     current_event_index = 0
@@ -718,10 +779,14 @@ def restart_game():
     ending_type = ""
     investigated_signal = False
     day = 1
+    helped_survivor = False
+    has_research_notes = False
+    signal_sent_early = False
+    low_morale_run = False
     delete_save()
 
 def load_saved_game():
-    global current_event_index, investigated_signal, game_over, ending_type, result_message, day
+    global current_event_index, investigated_signal, game_over, ending_type, result_message, day, helped_survivor, has_research_notes, signal_sent_early, low_morale_run
 
     data = load_game()
 
@@ -742,7 +807,11 @@ def load_saved_game():
     game_over = data["game_over"]
     ending_type = data["ending_type"]
     result_message = data["result_message"]
-    day = data["day"]    
+    day = data["day"]
+    helped_survivor = data["helped_survivor"]
+    has_research_notes = data["has_research_notes"]
+    signal_sent_early = data["signal_sent_early"]
+    low_morale_run = data["low_morale_run"]    
 
 load_saved_game()
 
@@ -918,7 +987,18 @@ while running:
         event_title = text_font.render(current_event.title.upper(), True, WHITE)
         screen.blit(event_title, (70, 440))
 
-        draw_text_wrapped(current_event.description, small_font, GRAY, 70, 485, 1000)
+        display_description = current_event.description
+
+        if current_event.title == "Mysterious Radio Signal" and helped_survivor:
+            display_description = "Several days later, Ethan receives a repeating radio signal from deep within the mountains. The survivor you helped earlier mentioned hearing something like this. It may lead to answers, but the journey is dangerous."
+        elif current_event.title == "Research Station" and has_research_notes:
+            display_description = "Ethan reaches the abandoned research station. The notes he found earlier match the coordinates exactly. He already knows what to look for inside."
+        elif current_event.title == "Rescue Extraction Point" and signal_sent_early:
+            display_description = "Ethan reaches the high ridge. In the distance he can already see signs of a search team. The beacon he activated at the crash site may have paid off."
+        elif current_event.title == "Final Journey" and low_morale_run:
+            display_description = "Ethan reaches the final stage of survival, but the journey has broken him mentally. His exhaustion makes every step harder. He needs to dig deep to make it through."
+
+        draw_text_wrapped(display_description, small_font, GRAY, 70, 485, 1000)
 
         pygame.draw.rect(screen, DARK_PANEL, (50, 555, 1060, 85), border_radius=10)
 

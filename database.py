@@ -22,7 +22,11 @@ def create_database():
             ending_type TEXT,
             result_message TEXT,
             inventory TEXT,
-            day INTEGER
+            day INTEGER,
+            helped_survivor INTEGER,
+            has_research_notes INTEGER,
+            signal_sent_early INTEGER,
+            low_morale_run INTEGER
         )
     """)
 
@@ -31,11 +35,31 @@ def create_database():
     except:
         pass
 
+    try:
+        cursor.execute("ALTER TABLE save_data ADD COLUMN helped_survivor INTEGER DEFAULT 0")
+    except:
+        pass
+
+    try:
+        cursor.execute("ALTER TABLE save_data ADD COLUMN has_research_notes INTEGER DEFAULT 0")
+    except:
+        pass
+
+    try:
+        cursor.execute("ALTER TABLE save_data ADD COLUMN signal_sent_early INTEGER DEFAULT 0")
+    except:
+        pass
+
+    try:
+        cursor.execute("ALTER TABLE save_data ADD COLUMN low_morale_run INTEGER DEFAULT 0")
+    except:
+        pass
+
     connection.commit()
     connection.close()
 
 
-def save_game(player, current_event_index, investigated_signal, game_over, ending_type, result_message, day):
+def save_game(player, current_event_index, investigated_signal, game_over, ending_type, result_message, day, helped_survivor, has_research_notes, signal_sent_early, low_morale_run):
     connection = sqlite3.connect(DATABASE_NAME)
     cursor = connection.cursor()
 
@@ -54,9 +78,13 @@ def save_game(player, current_event_index, investigated_signal, game_over, endin
             ending_type,
             result_message,
             inventory,
-            day
+            day,
+            helped_survivor,
+            has_research_notes,
+            signal_sent_early,
+            low_morale_run
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         1,
         player.health,
@@ -69,7 +97,11 @@ def save_game(player, current_event_index, investigated_signal, game_over, endin
         ending_type,
         result_message,
         json.dumps(player.inventory),
-        day
+        day,
+        int(helped_survivor),
+        int(has_research_notes),
+        int(signal_sent_early),
+        int(low_morale_run)
     ))
 
     connection.commit()
@@ -99,7 +131,11 @@ def load_game():
         "ending_type": row[8],
         "result_message": row[9],
         "inventory": json.loads(row[10]),
-        "day": row[11] if row[11] is not None else 1
+        "day": row[11] if row[11] is not None else 1,
+        "helped_survivor": bool(row[12]) if row[12] is not None else False,
+        "has_research_notes": bool(row[13]) if row[13] is not None else False,
+        "signal_sent_early": bool(row[14]) if row[14] is not None else False,
+        "low_morale_run": bool(row[15]) if row[15] is not None else False
     }
 
 
