@@ -597,7 +597,14 @@ while running:
                     if button_rect.collidepoint(mouse_pos):
                         current_event = events[current_event_index]
                         apply_choice(current_event.choices[index])
-                        break            
+                        break
+            elif game_over:
+                restart_btn = pygame.Rect(300, 610, 240, 44)
+                exit_btn = pygame.Rect(560, 610, 240, 44)
+                if restart_btn.collidepoint(mouse_pos):
+                    restart_game()
+                elif exit_btn.collidepoint(mouse_pos):
+                    running = False            
 
     screen.fill(BACKGROUND)
 
@@ -652,22 +659,57 @@ while running:
         inventory_button_rect = None    
 
     if game_over:
+        modal_rect = pygame.Rect(250, 180, 700, 470)
+        pygame.draw.rect(screen, (25, 25, 25), modal_rect, border_radius=12)
+        pygame.draw.rect(screen, WHITE, modal_rect, 2, border_radius=12)
+
         color = RED if ending_type == "DEATH ENDING" else GREEN if ending_type == "RESCUE ENDING" else BLUE
-
         ending_title = title_font.render(ending_type, True, color)
-        screen.blit(ending_title, (70, 450))
+        screen.blit(ending_title, (modal_rect.x + (modal_rect.width - ending_title.get_width()) // 2, modal_rect.y + 20))
 
-        draw_text_wrapped(result_message, small_font, WHITE, 70, 520, 1000)
+        pygame.draw.line(screen, LIGHT_GRAY, (modal_rect.x + 20, modal_rect.y + 78), (modal_rect.x + 680, modal_rect.y + 78), 1)
 
-        final_stats = small_font.render(
-            f"Final Stats - Health: {player.health}/100 | Energy: {player.energy}/100 | Hunger: {player.hunger}/100 | Morale: {player.morale}/100",
-            True,
-            GRAY
-        )
-        screen.blit(final_stats, (70, 700))
+        draw_text_wrapped(result_message, small_font, WHITE, modal_rect.x + 20, modal_rect.y + 92, 660)
 
-        restart_text = small_font.render("Press R to restart the game or ESC to exit. Progress is saved automatically.", True, WHITE)
-        screen.blit(restart_text, (70, 750))
+        pygame.draw.line(screen, LIGHT_GRAY, (modal_rect.x + 20, modal_rect.y + 240), (modal_rect.x + 680, modal_rect.y + 240), 1)
+
+        stats_label = text_font.render("FINAL STATISTICS", True, WHITE)
+        screen.blit(stats_label, (modal_rect.x + 20, modal_rect.y + 256))
+
+        stats = [
+            ("Health", player.health),
+            ("Energy", player.energy),
+            ("Hunger", player.hunger),
+            ("Morale", player.morale)
+        ]
+
+        sy = modal_rect.y + 300
+        for label, value in stats:
+            stat_text = small_font.render(f"{label}", True, GRAY)
+            stat_val = small_font.render(f"{value} / 100", True, WHITE)
+            screen.blit(stat_text, (modal_rect.x + 30, sy))
+            screen.blit(stat_val, (modal_rect.x + 200, sy))
+            sy += 30
+
+        mouse_pos = pygame.mouse.get_pos()
+
+        restart_btn = pygame.Rect(300, 610, 240, 44)
+        restart_color = (110, 110, 110) if restart_btn.collidepoint(mouse_pos) else LIGHT_GRAY
+        pygame.draw.rect(screen, restart_color, restart_btn, border_radius=8)
+        restart_num = text_font.render("1", True, WHITE)
+        restart_text = text_font.render("Restart Game", True, WHITE)
+        screen.blit(restart_num, (restart_btn.x + 14, restart_btn.y + (restart_btn.height - restart_num.get_height()) // 2))
+        pygame.draw.line(screen, WHITE, (restart_btn.x + 36, restart_btn.y + 8), (restart_btn.x + 36, restart_btn.y + 36), 1)
+        screen.blit(restart_text, (restart_btn.x + 46, restart_btn.y + (restart_btn.height - restart_text.get_height()) // 2))
+
+        exit_btn = pygame.Rect(560, 610, 240, 44)
+        exit_color = (110, 110, 110) if exit_btn.collidepoint(mouse_pos) else LIGHT_GRAY
+        pygame.draw.rect(screen, exit_color, exit_btn, border_radius=8)
+        exit_num = text_font.render("2", True, WHITE)
+        exit_text = text_font.render("Exit Game", True, WHITE)
+        screen.blit(exit_num, (exit_btn.x + 14, exit_btn.y + (exit_btn.height - exit_num.get_height()) // 2))
+        pygame.draw.line(screen, WHITE, (exit_btn.x + 36, exit_btn.y + 8), (exit_btn.x + 36, exit_btn.y + 36), 1)
+        screen.blit(exit_text, (exit_btn.x + 46, exit_btn.y + (exit_btn.height - exit_text.get_height()) // 2))
 
     else:
         current_event = events[current_event_index]
