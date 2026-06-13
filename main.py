@@ -1,0 +1,591 @@
+import pygame
+import sys
+from player import Player
+from event import GameEvent
+from database import create_database, save_game, load_game, delete_save
+
+# Initialize pygame
+pygame.init()
+
+# Window settings
+WIDTH = 1200
+HEIGHT = 800
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Edge of Survival")
+
+# Colors
+BACKGROUND = (30, 30, 30)
+WHITE = (255, 255, 255)
+GRAY = (180, 180, 180)
+LIGHT_GRAY = (80, 80, 80)
+GREEN = (120, 200, 120)
+RED = (220, 100, 100)
+BLUE = (120, 170, 255)
+DARK_PANEL = (45, 45, 45)
+BAR_BG = (70, 70, 70)
+HEALTH_COLOR = (210, 80, 80)
+ENERGY_COLOR = (220, 190, 80)
+HUNGER_COLOR = (230, 140, 60)
+MORALE_COLOR = (90, 150, 220)
+
+title_font = pygame.font.SysFont("Arial", 48, bold=True)
+text_font = pygame.font.SysFont("Arial", 26)
+small_font = pygame.font.SysFont("Arial", 22)
+
+choice_buttons = []
+player = Player()
+create_database()
+current_event_index = 0
+result_message = ""
+game_over = False
+ending_type = ""
+investigated_signal = False
+
+# Main game loop
+events = [
+    GameEvent(
+        "Crash Site",
+        "Ethan wakes up beside the wreckage of the aircraft. Supplies are scattered around the crash site, but the weather is getting worse.",
+        [
+            {
+                "text": "Search the crash site for supplies",
+                "health": 0, "energy": -10, "hunger": 5, "morale": 5,
+                "signal": False,
+                "items": {"Food Rations": 1, "Bandages": 1},
+                "result": "You find extra supplies, but searching takes energy."
+            },
+            {
+                "text": "Leave immediately to search for shelter",
+                "health": 0, "energy": -5, "hunger": 10, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You leave quickly, but without extra supplies."
+            },
+            {
+                "text": "Attempt to start the emergency beacon",
+                "health": 0, "energy": -15, "hunger": 5, "morale": 10,
+                "signal": False,
+                "items": {"Radio Parts": 1},
+                "result": "The beacon sparks, but you manage to send a weak signal."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Forest Exploration",
+        "Ethan enters the forest and searches for a safe path forward. The trees are dense, and distant animal sounds can be heard.",
+        [
+            {
+                "text": "Follow the marked trail",
+                "health": 0, "energy": -10, "hunger": 8, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "The trail is safer, but it takes longer."
+            },
+            {
+                "text": "Cut through the forest",
+                "health": -10, "energy": -15, "hunger": 5, "morale": -5,
+                "signal": False,
+                "items": {"Wood": 1},
+                "result": "You move faster but get scratched by branches."
+            },
+            {
+                "text": "Stop and rest briefly",
+                "health": 5, "energy": 15, "hunger": 10, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You recover energy, but hunger increases."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "River Crossing",
+        "A fast-moving river blocks the safest path forward. Heavy rain makes the current stronger.",
+        [
+            {
+                "text": "Attempt to cross immediately",
+                "health": -25, "energy": -20, "hunger": 5, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "The crossing is dangerous and you are injured."
+            },
+            {
+                "text": "Search for another route",
+                "health": 0, "energy": -15, "hunger": 15, "morale": 0,
+                "signal": False,
+                "items": {"Clean Water": 1},
+                "result": "You find a safer route, but it takes time."
+            },
+            {
+                "text": "Rest before crossing",
+                "health": 5, "energy": 10, "hunger": 10, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You prepare yourself before moving forward."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Storm Shelter",
+        "A severe storm begins. Ethan finds a dark cave that might provide shelter.",
+        [
+            {
+                "text": "Enter the cave",
+                "health": 0, "energy": 5, "hunger": 5, "morale": -5,
+                "signal": False,
+                "items": {"Old Rope": 1},
+                "result": "The cave protects you, but it feels unsafe."
+            },
+            {
+                "text": "Build shelter outside",
+                "health": 5, "energy": -10, "hunger": 8, "morale": 10,
+                "signal": False,
+                "items": {},
+                "requires": "Wood",
+                "consume": {"Wood": 1},
+                "result": "You use collected wood to build a stronger shelter."
+            },
+            {
+                "text": "Keep moving through the storm",
+                "health": -20, "energy": -25, "hunger": 15, "morale": -10,
+                "signal": False,
+                "items": {},
+                "result": "The storm badly weakens you."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Injured Survivor",
+        "Ethan finds another survivor trapped near an abandoned campsite. Helping them could cost supplies, but ignoring them may affect morale.",
+        [
+            {
+                "text": "Help the survivor",
+                "health": 0, "energy": -15, "hunger": 5, "morale": 15,
+                "signal": False,
+                "items": {"Map Fragment": 1},
+                "result": "The survivor thanks you and mentions a strange radio signal."
+            },
+            {
+                "text": "Ignore the survivor",
+                "health": 0, "energy": 0, "hunger": 5, "morale": -20,
+                "signal": False,
+                "items": {},
+                "result": "You save energy, but guilt lowers your morale."
+            },
+            {
+                "text": "Take the survivor's supplies",
+                "health": 0, "energy": 5, "hunger": -10, "morale": -30,
+                "signal": False,
+                "items": {"Food Rations": 1, "Bandages": 1},
+                "result": "You gain supplies, but the decision damages morale."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Mysterious Radio Signal",
+        "Several days later, Ethan receives a repeating radio signal from deep within the mountains. It may lead to answers, but it is dangerous.",
+        [
+            {
+                "text": "Investigate the mysterious signal",
+                "health": 0, "energy": -20, "hunger": 10, "morale": 10,
+                "signal": True,
+                "items": {"Research Notes": 1},
+                "result": "You decide to investigate the signal and search for the truth."
+            },
+            {
+                "text": "Ignore the signal and focus on rescue",
+                "health": 0, "energy": -10, "hunger": 5, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You ignore the signal and continue toward the rescue route."
+            },
+            {
+                "text": "Rest before deciding",
+                "health": 10, "energy": 15, "hunger": 15, "morale": 0,
+                "signal": False,
+                "items": {},
+                "result": "You rest, but lose valuable time."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Research Station",
+        "Ethan reaches the abandoned research station hidden in the mountains. Inside, damaged equipment and old records suggest the crash may not have been accidental.",
+        [
+            {
+                "text": "Search the laboratory",
+                "health": 0, "energy": -15, "hunger": 8, "morale": 10,
+                "signal": False,
+                "items": {"Research Notes": 1},
+                "result": "You discover documents explaining the cause of the crash."
+            },
+            {
+                "text": "Activate the emergency transmitter",
+                "health": 0, "energy": -20, "hunger": 5, "morale": 15,
+                "signal": False,
+                "items": {"Signal Data": 1},
+                "requires": "Radio Parts",
+                "consume": {"Radio Parts": 1},
+                "result": "You repair the transmitter using radio parts and send out the hidden evidence."
+            },
+            {
+                "text": "Leave quickly before the station becomes unsafe",
+                "health": 0, "energy": -10, "hunger": 5, "morale": 0,
+                "signal": False,
+                "items": {},
+                "result": "You escape the station but leave some answers behind."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Rescue Extraction Point",
+        "Ethan reaches a high ridge near the forest edge. The area gives him a better chance of being seen by rescue teams, but the weather is still dangerous.",
+        [
+            {
+                "text": "Signal for rescue using the emergency radio",
+                "health": 0, "energy": -10, "hunger": 5, "morale": 15,
+                "signal": False,
+                "items": {},
+                "requires": "Emergency Radio",
+                "result": "You use the emergency radio to send a clear rescue signal from the ridge."
+            },
+            {
+                "text": "Climb higher for better visibility",
+                "health": -10, "energy": -20, "hunger": 8, "morale": 10,
+                "signal": False,
+                "items": {},
+                "result": "You gain visibility, but the climb is dangerous."
+            },
+            {
+                "text": "Wait and conserve energy",
+                "health": 5, "energy": 10, "hunger": 15, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You conserve energy, but hunger increases while waiting."
+            }
+        ]
+    ),
+
+    GameEvent(
+        "Final Journey",
+        "Ethan reaches the final stage of survival. His choices and condition now determine whether he survives, dies, or uncovers the truth.",
+        [
+            {
+                "text": "Push forward carefully",
+                "health": 0, "energy": -15, "hunger": 10, "morale": 5,
+                "signal": False,
+                "items": {},
+                "result": "You carefully make your way toward the final destination."
+            },
+            {
+                "text": "Rush forward without resting",
+                "health": -20, "energy": -25, "hunger": 10, "morale": -5,
+                "signal": False,
+                "items": {},
+                "result": "You move quickly, but your body suffers."
+            },
+            {
+                "text": "Use remaining supplies before moving",
+                "health": 10, "energy": 10, "hunger": -15, "morale": 5,
+                "signal": False,
+                "items": {},
+                "requires": "Food Rations",
+                "consume": {"Food Rations": 1},
+                "result": "You use your supplies and prepare for the final stretch."
+            }
+        ]
+    )
+]
+
+
+def draw_text_wrapped(text, font, color, x, y, max_width, line_spacing=32):
+    words = text.split(" ")
+    line = ""
+
+    for word in words:
+        test_line = line + word + " "
+        if font.size(test_line)[0] <= max_width:
+            line = test_line
+        else:
+            screen.blit(font.render(line, True, color), (x, y))
+            y += line_spacing
+            line = word + " "
+
+    if line:
+        screen.blit(font.render(line, True, color), (x, y))
+
+def draw_stat_bar(label, value, max_value, x, y, color):
+    label_text = small_font.render(f"{label}: {value}/{max_value}", True, WHITE)
+    screen.blit(label_text, (x, y))
+
+    bar_x = x
+    bar_y = y + 28
+    bar_width = 260
+    bar_height = 18
+
+    pygame.draw.rect(screen, BAR_BG, (bar_x, bar_y, bar_width, bar_height), border_radius=5)
+
+    fill_width = int((value / max_value) * bar_width)
+    pygame.draw.rect(screen, color, (bar_x, bar_y, fill_width, bar_height), border_radius=5)
+
+    pygame.draw.rect(screen, WHITE, (bar_x, bar_y, bar_width, bar_height), 2, border_radius=5)
+
+
+def determine_ending():
+    global ending_type, result_message
+
+    if player.health <= 0 or player.energy <= 0 or player.hunger >= 100:
+        ending_type = "DEATH ENDING"
+        result_message = "Ethan collapses before escaping the wilderness. Survival becomes impossible."
+    elif investigated_signal:
+        ending_type = "TRUTH ENDING"
+        result_message = "Ethan discovers the truth behind the aircraft crash and broadcasts the evidence before rescue arrives."
+    else:
+        ending_type = "RESCUE ENDING"
+        result_message = "Ethan reaches the rescue extraction point and successfully escapes the wilderness."
+
+def save_current_game():
+    save_game(
+        player,
+        current_event_index,
+        investigated_signal,
+        game_over,
+        ending_type,
+        result_message
+    )
+
+def apply_choice(choice):
+    global result_message, current_event_index, game_over, investigated_signal
+
+    required_item = choice.get("requires")
+
+    if required_item and not player.has_item(required_item):
+        result_message = f"You need {required_item} to choose this option."
+        save_current_game()
+        return
+
+    for item, amount in choice.get("consume", {}).items():
+        player.remove_item(item, amount)
+
+    player.update_stats(
+        health=choice["health"],
+        energy=choice["energy"],
+        hunger=choice["hunger"],
+        morale=choice["morale"]
+    )
+
+    if choice["signal"]:
+        investigated_signal = True    
+
+    reward_text = ""
+
+    for item, amount in choice.get("items", {}).items():
+        player.add_item(item, amount)
+        reward_text += f" Gained {amount} {item}."
+
+    result_message = choice["result"] + reward_text
+
+    if player.health <= 0 or player.energy <= 0 or player.hunger >= 100:
+        game_over = True
+        determine_ending()
+        save_current_game()
+        return
+
+    if events[current_event_index].title == "Mysterious Radio Signal":
+        if investigated_signal:
+            current_event_index = 6  
+        else:
+            current_event_index = 7  
+
+    elif events[current_event_index].title in ["Research Station", "Rescue Extraction Point"]:
+        current_event_index = 8
+
+    else:
+        current_event_index += 1
+
+    if current_event_index >= len(events):
+        game_over = True
+        determine_ending()
+
+    save_current_game()   
+
+
+def restart_game():
+    global player, current_event_index, result_message, game_over, ending_type, investigated_signal
+
+    player = Player()
+    current_event_index = 0
+    result_message = ""
+    game_over = False
+    ending_type = ""
+    investigated_signal = False
+    delete_save()
+
+def load_saved_game():
+    global current_event_index, investigated_signal, game_over, ending_type, result_message
+
+    data = load_game()
+
+    if data is None:
+        return
+
+    player.set_stats(
+        data["health"],
+        data["energy"],
+        data["hunger"],
+        data["morale"]
+    )
+
+    player.set_inventory(data["inventory"])
+
+    current_event_index = data["current_event_index"]
+    investigated_signal = data["investigated_signal"]
+    game_over = data["game_over"]
+    ending_type = data["ending_type"]
+    result_message = data["result_message"]    
+
+load_saved_game()
+
+running = True
+
+while running:
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+        if event.type == pygame.KEYDOWN:
+            if game_over:
+                if event.key == pygame.K_r:
+                    restart_game()
+                elif event.key == pygame.K_ESCAPE:
+                    running = False
+            else:
+                current_event = events[current_event_index]
+
+                if event.key == pygame.K_1:
+                    apply_choice(current_event.choices[0])
+                elif event.key == pygame.K_2:
+                    apply_choice(current_event.choices[1])
+                elif event.key == pygame.K_3:
+                    apply_choice(current_event.choices[2])
+                elif event.key == pygame.K_f:
+                    result_message = player.use_food()
+                    save_current_game()
+                elif event.key == pygame.K_b:
+                    result_message = player.use_bandage()
+                    save_current_game()
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
+            mouse_pos = pygame.mouse.get_pos()
+
+            for index, button_rect in enumerate(choice_buttons):
+                if button_rect.collidepoint(mouse_pos):
+                    current_event = events[current_event_index]
+                    apply_choice(current_event.choices[index])
+                    break            
+
+    screen.fill(BACKGROUND)
+
+    title_text = title_font.render("EDGE OF SURVIVAL", True, WHITE)
+    screen.blit(title_text, (370, 35))
+
+    pygame.draw.rect(screen, DARK_PANEL, (50, 105, 360, 305), border_radius=10)
+    pygame.draw.rect(screen, DARK_PANEL, (680, 105, 430, 230), border_radius=10)
+    stats_title = text_font.render("PLAYER STATUS", True, WHITE)
+    screen.blit(stats_title, (70, 120))
+
+    draw_stat_bar("Health", player.health, 100, 70, 165, HEALTH_COLOR)
+    draw_stat_bar("Energy", player.energy, 100, 70, 225, ENERGY_COLOR)
+    draw_stat_bar("Hunger", player.hunger, 100, 70, 285, HUNGER_COLOR)
+    draw_stat_bar("Morale", player.morale, 100, 70, 345, MORALE_COLOR)
+
+    inventory_title = text_font.render("INVENTORY", True, WHITE)
+    screen.blit(inventory_title, (710, 120))
+
+    y = 165
+    for item, quantity in player.inventory.items():
+        item_text = text_font.render(
+            f"- {item} x{quantity}",
+            True,
+            GRAY
+        )
+
+        screen.blit(item_text, (710, y))
+        y += 40
+
+    inventory_hint = small_font.render("F = Eat Food | B = Use Bandage", True, WHITE)
+    screen.blit(inventory_hint, (710, 310))    
+
+    if game_over:
+        color = RED if ending_type == "DEATH ENDING" else GREEN if ending_type == "RESCUE ENDING" else BLUE
+
+        ending_title = title_font.render(ending_type, True, color)
+        screen.blit(ending_title, (70, 450))
+
+        draw_text_wrapped(result_message, small_font, WHITE, 70, 520, 1000)
+
+        final_stats = small_font.render(
+            f"Final Stats - Health: {player.health}/100 | Energy: {player.energy}/100 | Hunger: {player.hunger}/100 | Morale: {player.morale}/100",
+            True,
+            GRAY
+        )
+        screen.blit(final_stats, (70, 700))
+
+        restart_text = small_font.render("Press R to restart the game or ESC to exit. Progress is saved automatically.", True, WHITE)
+        screen.blit(restart_text, (70, 750))
+
+    else:
+        current_event = events[current_event_index]
+
+        pygame.draw.rect(screen, DARK_PANEL, (50, 425, 1060, 115), border_radius=10)
+
+        event_title = text_font.render(current_event.title.upper(), True, WHITE)
+        screen.blit(event_title, (70, 440))
+
+        draw_text_wrapped(current_event.description, small_font, GRAY, 70, 485, 1000)
+
+        pygame.draw.rect(screen, DARK_PANEL, (50, 555, 1060, 55), border_radius=10)
+
+        if result_message:
+            result_text = small_font.render(f"Previous Result: {result_message}", True, GREEN)
+        else:
+            result_text = small_font.render("Previous Result: None yet", True, GRAY)
+
+        screen.blit(result_text, (70, 572))    
+
+        save_text = small_font.render("Autosaved.", True, GRAY)
+        screen.blit(save_text, (1010, 572))
+
+        choices_title = text_font.render("PLAYER CHOICES", True, WHITE)
+        screen.blit(choices_title, (70, 625))
+
+        choice_buttons.clear()
+
+        y = 665
+        for index, choice in enumerate(current_event.choices):
+            choice_rect = pygame.Rect(70, y - 5, 900, 35)
+            choice_buttons.append(choice_rect)
+            mouse_pos = pygame.mouse.get_pos()
+
+            if choice_rect.collidepoint(mouse_pos):
+                button_color = (110, 110, 110)
+            else:
+                button_color = (80, 80, 80)
+
+            pygame.draw.rect(screen, button_color, choice_rect, border_radius=8)
+
+            choice_text = small_font.render(f"{index + 1}. {choice['text']}", True, WHITE)
+            screen.blit(choice_text, (85, y))
+            y += 43   
+
+    pygame.display.flip()
+
+pygame.quit()
+sys.exit()
