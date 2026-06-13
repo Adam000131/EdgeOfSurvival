@@ -609,7 +609,10 @@ while running:
     inventory_title = text_font.render("INVENTORY", True, WHITE)
     screen.blit(inventory_title, (710, 120))
 
-    y = 165
+    inventory_hint = small_font.render("F = Eat Food  |  B = Use Bandage", True, GRAY)
+    screen.blit(inventory_hint, (710, 148))
+
+    y = 178
     max_visible = 7
     items_list = list(player.inventory.items())
 
@@ -626,10 +629,7 @@ while running:
     if len(items_list) > max_visible:
         overflow_text = small_font.render(f"+ {len(items_list) - max_visible} more items", True, GRAY)
         screen.blit(overflow_text, (733, y))
-        y += 30
-
-    inventory_hint = small_font.render("F = Eat Food | B = Use Bandage", True, WHITE)
-    screen.blit(inventory_hint, (710, 375))    
+        y += 30    
 
     if game_over:
         color = RED if ending_type == "DEATH ENDING" else GREEN if ending_type == "RESCUE ENDING" else BLUE
