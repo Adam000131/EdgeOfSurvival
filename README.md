@@ -68,7 +68,7 @@ Save data is stored automatically in `save_data.db` after every choice. The game
 
 ## Audio
 
-Place the following files in an `audio/` folder next to `main.py`. The game runs without them if they are missing.
+Audio files are included in the `audio/` folder in the repository.
 
 | File | Used for |
 |------|---------|
