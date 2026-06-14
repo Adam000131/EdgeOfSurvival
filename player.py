@@ -51,7 +51,7 @@ class Player:
     def use_food(self):
         if self.has_item("Food Rations"):
             self.remove_item("Food Rations", 1)
-            self.update_stats(hunger=-25, morale=5)
+            self.update_stats(hunger=-25, morale=5, energy=5)
             return "You ate a food ration. Hunger decreased."
         return "You have no food rations left."
 
