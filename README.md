@@ -1,6 +1,6 @@
 # Edge of Survival
 
-A text-based survival game built with Python and pygame for the Grade 12 ICS4U final project.
+A narrative-driven survival game developed using Python, Pygame, and SQLite, featuring branching storylines, dynamic player statistics, inventory management, and persistent game state.
 
 You play as Ethan, the sole survivor of a plane crash deep in the wilderness. Every decision affects your health, energy, hunger, and morale. Make it out alive, get rescued, or uncover the truth behind the crash.
 
